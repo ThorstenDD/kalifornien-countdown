@@ -197,7 +197,17 @@ def main() -> int:
         print(mail_text(beitrag, rest))
         return 0
 
-    versenden(beitrag, rest)
+    # Der Versand ist freiwillig. Die Webseite ist der verlaessliche Weg:
+    # wenn keine Zugangsdaten hinterlegt sind oder der Anbieter bockt,
+    # laeuft der Tag trotzdem sauber durch.
+    if all(os.environ.get(k) for k in ('MAIL_USER', 'MAIL_PASS', 'MAIL_TO')):
+        try:
+            versenden(beitrag, rest)
+        except Exception as fehler:
+            print(f'Versand nicht moeglich ({type(fehler).__name__}). '
+                  f'Der Beitrag geht trotzdem auf die Webseite.')
+    else:
+        print('Kein Mailversand eingerichtet. Nur die Webseite wird bedient.')
 
     if not bereits:
         beitrag['rest'] = rest
