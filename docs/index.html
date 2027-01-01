@@ -95,7 +95,7 @@ a{color:var(--teal)}
 #alle .tuer .d{font-size:9px;font-weight:400;opacity:.72;margin-top:2px}
 
 
-/* ---------- Drüben gerade ---------- */
+/* ---------- Wetterforecast ---------- */
 .drueben{margin:22px 0 0}
 .drueben h2{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--grau);
   margin:0 4px 10px;font-weight:600}
@@ -106,7 +106,8 @@ a{color:var(--teal)}
 .tage{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .tg{background:var(--papier);border-radius:9px;padding:7px 3px 6px}
 .tg .wt{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--grau)}
-.tg .lage{font-size:11px;color:var(--dunkel);margin:3px 0 4px;min-height:14px}
+.tg .zeichen{font-size:21px;line-height:1.15;margin-top:3px;min-height:25px}
+.tg .lage{font-size:11px;color:var(--dunkel);margin:1px 0 4px;min-height:14px}
 .tg .grad{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .tg .grad small{font-size:12px;font-weight:400;color:var(--grau)}
 .tg .nass{font-size:10px;color:var(--teal);margin-top:2px;min-height:12px}
@@ -145,7 +146,7 @@ footer .nachweis{font-size:11px;opacity:.75;margin-top:6px}
 <div id="alle"></div>
 
 <div class="drueben">
-  <h2>Drüben gerade</h2>
+  <h2>Wetterforecast</h2>
   <div class="orte" id="orte"></div>
   <div class="strasse">
     <p>Der Highway 1 rutscht regelmäßig ab und wird dann abschnittsweise gesperrt. Vor dem Küstentag hier nachsehen:</p>
@@ -329,12 +330,24 @@ const ORTE = [
   {name: 'San Diego',     lat: 32.72, lon: -117.16},
   {name: 'Las Vegas',     lat: 36.17, lon: -115.14}
 ];
-const LAGE = {0:'Klar',1:'Heiter',2:'Wolkig',3:'Bedeckt',45:'Nebel',48:'Nebel',
-  51:'Niesel',53:'Niesel',55:'Niesel',56:'Glatteis',57:'Glatteis',
-  61:'Regen',63:'Regen',65:'Starkregen',66:'Eisregen',67:'Eisregen',
-  71:'Schnee',73:'Schnee',75:'Schnee',77:'Graupel',
-  80:'Schauer',81:'Schauer',82:'Güsse',85:'Schneeschauer',86:'Schneeschauer',
-  95:'Gewitter',96:'Gewitter',99:'Gewitter'};
+/* Wort und Zeichen je Wettercode des Dienstes */
+const LAGE = {
+  0:['Klar','\u2600\uFE0F'],        1:['Heiter','\uD83C\uDF24\uFE0F'],
+  2:['Wolkig','\u26C5'],             3:['Bedeckt','\u2601\uFE0F'],
+  45:['Nebel','\uD83C\uDF2B\uFE0F'], 48:['Nebel','\uD83C\uDF2B\uFE0F'],
+  51:['Niesel','\uD83C\uDF26\uFE0F'], 53:['Niesel','\uD83C\uDF26\uFE0F'],
+  55:['Niesel','\uD83C\uDF26\uFE0F'], 56:['Glatteis','\uD83E\uDDCA'],
+  57:['Glatteis','\uD83E\uDDCA'],
+  61:['Regen','\uD83C\uDF27\uFE0F'], 63:['Regen','\uD83C\uDF27\uFE0F'],
+  65:['Starkregen','\uD83C\uDF27\uFE0F'],
+  66:['Eisregen','\uD83E\uDDCA'],   67:['Eisregen','\uD83E\uDDCA'],
+  71:['Schnee','\u2744\uFE0F'],     73:['Schnee','\u2744\uFE0F'],
+  75:['Schnee','\u2744\uFE0F'],     77:['Graupel','\uD83C\uDF28\uFE0F'],
+  80:['Schauer','\uD83C\uDF26\uFE0F'], 81:['Schauer','\uD83C\uDF26\uFE0F'],
+  82:['Güsse','\uD83C\uDF27\uFE0F'],
+  85:['Schneeschauer','\uD83C\uDF28\uFE0F'], 86:['Schneeschauer','\uD83C\uDF28\uFE0F'],
+  95:['Gewitter','\u26C8\uFE0F'],   96:['Gewitter','\u26C8\uFE0F'],
+  99:['Gewitter','\u26C8\uFE0F']};
 
 function wetter(){
   const felder = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max';
@@ -352,11 +365,12 @@ function wetter(){
       const tage = t.time.map((iso, k) => {
         const wt = k === 0 ? 'Heute'
                  : new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', {weekday:'short'});
-        const lage = LAGE[t.weather_code[k]] || '';
+        const [lage, zeichen] = LAGE[t.weather_code[k]] || ['', ''];
         const hoch = Math.round(t.temperature_2m_max[k]);
         const tief = Math.round(t.temperature_2m_min[k]);
         const nass = t.precipitation_probability_max[k];
         return `<div class="tg"><div class="wt">${wt}</div>`
+             + `<div class="zeichen">${zeichen}</div>`
              + `<div class="lage">${lage}</div>`
              + `<div class="grad">${hoch}°<small> / ${tief}°</small></div>`
              + `<div class="nass">${(nass != null && nass >= 20) ? nass + ' % Regen' : ''}</div></div>`;
