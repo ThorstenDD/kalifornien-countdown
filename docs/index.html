@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalifornien &amp; Nevada 2027</title>
+<meta name="theme-color" content="#0F6E6E">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --teal:#0F6E6E; --rust:#B0741F; --dunkel:#233038;
+  --creme:#FBF8F2; --papier:#F2EFE7; --grau:#6B7A82; --rand:#E2DCCF;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#EAE5DA;color:var(--dunkel);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+.huelle{max-width:720px;margin:0 auto;padding:0 12px 48px}
+
+header{background:var(--teal);color:#fff;border-radius:0 0 16px 16px;
+  padding:26px 22px 24px;text-align:center}
+.marke{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#9FD3CE}
+.zahl{font-size:64px;font-weight:700;line-height:1;margin:10px 0 2px;
+  font-variant-numeric:tabular-nums}
+.zahl small{font-size:22px;font-weight:600}
+.unterzeile{font-size:14px;color:#BFE3DF}
+
+.heute{background:var(--creme);border-radius:14px;margin:18px 0;overflow:hidden;
+  box-shadow:0 1px 3px rgba(35,48,56,.10)}
+.heute .kopf{padding:22px 22px 0}
+.rubrik{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--rust)}
+h1{font-size:23px;line-height:1.3;margin:8px 0 14px}
+.text{padding:0 22px 4px}
+.text p{margin:0 0 15px;font-size:17px;line-height:1.62}
+.quellen{margin:6px 22px 22px;padding:16px 18px;background:var(--papier);border-radius:10px}
+.quellen .titel{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--grau);margin-bottom:9px}
+.quellen ul{margin:0;padding-left:18px}
+.quellen li{margin:0 0 7px;font-size:15px}
+a{color:var(--teal)}
+.morgen{margin:0 22px 22px;padding-top:15px;border-top:1px solid var(--rand)}
+.morgen .titel{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--rust);margin-bottom:5px}
+.morgen p{margin:0;font-style:italic;font-size:16px}
+
+h2.abschnitt{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;
+  color:var(--grau);margin:26px 4px 12px;font-weight:600}
+.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.tuer{aspect-ratio:1;border:none;border-radius:11px;background:var(--creme);
+  color:var(--dunkel);cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:4px;
+  font-family:inherit;transition:transform .12s ease}
+.tuer:hover{transform:translateY(-2px)}
+.tuer .n{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.tuer .d{font-size:10px;color:var(--grau)}
+.tuer.zu{background:#DFD9CB;color:#A8A092;cursor:default}
+.tuer.zu:hover{transform:none}
+.tuer.zu .d{color:#A8A092}
+.tuer.aktiv{outline:3px solid var(--teal);outline-offset:1px}
+.tuer.jetzt{background:var(--rust);color:#fff}
+.tuer.jetzt .d{color:#F4E2C8}
+
+footer{text-align:center;color:var(--grau);font-size:13px;margin-top:30px}
+.leer{background:var(--creme);border-radius:14px;padding:30px 22px;text-align:center;
+  color:var(--grau);margin:18px 0}
+</style>
+</head>
+<body>
+<div class="huelle">
+
+<header>
+  <div class="marke">Kalifornien &amp; Nevada</div>
+  <div class="zahl" id="zahl">–</div>
+  <div class="unterzeile" id="unterzeile">bis zum Abflug am 26. März 2027</div>
+</header>
+
+<div id="buehne"></div>
+
+<h2 class="abschnitt" id="gitterTitel">Alle Türchen</h2>
+<div class="gitter" id="gitter"></div>
+
+<footer>Für Thorsten, Simone, Ferdinand und Charlotte.</footer>
+</div>
+
+<script>
+const ABFLUG = new Date('2027-03-26T00:00:00+01:00');
+const GESAMT = 83;
+const START  = new Date('2027-01-02T00:00:00+01:00');
+
+function tage(bis){
+  const heute = new Date();
+  const h = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate());
+  return Math.max(0, Math.round((bis - h) / 86400000));
+}
+function kurz(iso){
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit'});
+}
+function absaetze(text){
+  return text.split(/\n\s*\n/).filter(t => t.trim()).map(t => {
+    const teile = t.split('*');
+    const html = teile.map((s, i) => {
+      const e = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return i % 2 ? '<strong>' + e + '</strong>' : e;
+    }).join('');
+    return '<p>' + html + '</p>';
+  }).join('');
+}
+
+function zeige(b){
+  const buehne = document.getElementById('buehne');
+  let h = '<div class="heute"><div class="kopf">' +
+    '<div class="rubrik">' + b.rubrik + '</div><h1>' + b.titel + '</h1></div>' +
+    '<div class="text">' + absaetze(b.text) + '</div>';
+  if (b.links && b.links.length){
+    h += '<div class="quellen"><div class="titel">Zum Nachlesen</div><ul>' +
+      b.links.map(l => '<li><a href="' + l.url + '" target="_blank" rel="noopener">' +
+                       l.titel + '</a></li>').join('') + '</ul></div>';
+  }
+  if (b.morgen){
+    h += '<div class="morgen"><div class="titel">Morgen früh</div><p>' + b.morgen + '</p></div>';
+  }
+  buehne.innerHTML = h + '</div>';
+  document.querySelectorAll('.tuer').forEach(t => t.classList.remove('aktiv'));
+  const k = document.querySelector('.tuer[data-datum="' + b.datum + '"]');
+  if (k) k.classList.add('aktiv');
+}
+
+fetch('beitraege.json?v=' + Date.now())
+  .then(r => r.ok ? r.json() : [])
+  .catch(() => [])
+  .then(liste => {
+    const rest = tage(ABFLUG);
+    document.getElementById('zahl').innerHTML = rest > 0
+      ? rest + ' <small>' + (rest === 1 ? 'Tag' : 'Tage') + '</small>'
+      : 'Es geht los';
+    if (rest === 0) document.getElementById('unterzeile').textContent = 'Heute fliegen wir.';
+
+    const nachDatum = {};
+    liste.forEach(b => nachDatum[b.datum] = b);
+
+    const gitter = document.getElementById('gitter');
+    for (let i = 0; i < GESAMT; i++){
+      const d = new Date(START.getTime() + i * 86400000);
+      const iso = d.getFullYear() + '-' +
+        String(d.getMonth()+1).padStart(2,'0') + '-' +
+        String(d.getDate()).padStart(2,'0');
+      const b = nachDatum[iso];
+      const k = document.createElement('button');
+      k.className = 'tuer' + (b ? '' : ' zu');
+      k.dataset.datum = iso;
+      k.innerHTML = '<span class="n">' + (i+1) + '</span><span class="d">' + kurz(iso) + '</span>';
+      if (b){ k.onclick = () => zeige(b); }
+      else  { k.disabled = true; }
+      gitter.appendChild(k);
+    }
+
+    if (liste.length){
+      const letzter = liste[liste.length - 1];
+      const k = document.querySelector('.tuer[data-datum="' + letzter.datum + '"]');
+      if (k) k.classList.add('jetzt');
+      zeige(letzter);
+    } else {
+      document.getElementById('buehne').innerHTML =
+        '<div class="leer">Das erste Türchen öffnet am Morgen des 2. Januar.</div>';
+    }
+  });
+</script>
+</body>
+</html>

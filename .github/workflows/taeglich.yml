@@ -1,0 +1,60 @@
+name: Countdown am Morgen
+
+on:
+  schedule:
+    # 05:30 UTC entspricht 06:30 Uhr deutscher Winterzeit.
+    # Der Countdown endet am 25. März, also vor der Zeitumstellung.
+    - cron: '30 5 * * *'
+  workflow_dispatch:
+    inputs:
+      datum:
+        description: 'Abweichendes Datum, Format 2027-01-02. Leer lassen für heute.'
+        required: false
+      nur_probe:
+        description: 'Nur anzeigen, nichts verschicken (ja/nein)'
+        required: false
+        default: 'nein'
+      erzwingen:
+        description: 'Noch einmal verschicken, auch wenn schon geschehen (ja/nein)'
+        required: false
+        default: 'nein'
+
+permissions:
+  contents: write
+
+jobs:
+  versenden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pakete installieren
+        run: pip install --quiet -r requirements.txt
+
+      - name: Beitrag verschicken und freischalten
+        env:
+          POST_KEY: ${{ secrets.POST_KEY }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SEITEN_URL: ${{ vars.SEITEN_URL }}
+          DATUM: ${{ github.event.inputs.datum }}
+          NUR_PROBE: ${{ github.event.inputs.nur_probe }}
+          ERZWINGEN: ${{ github.event.inputs.erzwingen }}
+        run: python skripte/versenden.py
+
+      - name: Webseite aktualisieren
+        run: |
+          if [ -n "$(git status --porcelain docs)" ]; then
+            git config user.name "Countdown"
+            git config user.email "actions@github.com"
+            git add docs
+            git commit -m "Türchen vom $(date -u +%Y-%m-%d) freigeschaltet"
+            git push
+          else
+            echo "Nichts zu veröffentlichen."
+          fi
