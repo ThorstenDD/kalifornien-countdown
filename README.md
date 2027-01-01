@@ -34,6 +34,18 @@ Zum Wiedereinschalten, etwa über einen Versanddienst wie Brevo:
 3. In `skripte/versenden.py` in der Funktion `versenden` den Server
    `smtp.web.de` durch den des neuen Anbieters ersetzen.
 
+## Qualitätssicherung
+
+`POST_KEY=... python3 skripte/pruefen.py` prüft den ganzen Kalender:
+fehlende Tage, falsche Nummern, Rubrik gegen Wochentag, doppelte
+Überschriften, wiederkehrende Stichwörter, gerissene Ausblicke auf den
+nächsten Morgen, Gedankenstriche, unvollständige Links und den Abgleich
+mit dem Redaktionsplan. Vor jeder neuen Charge laufen lassen.
+
+Der Redaktionsplan liegt verschlüsselt als `plan.enc` im Projekt: für alle
+83 Tage das Thema und die Angabe, welcher Höhepunkt an welchem Tag gelüftet
+wird. Er gehört verschlüsselt dorthin, weil er sonst alles vorwegnimmt.
+
 ## Einen Beitrag nachschalten oder wiederholen
 
 Reiter **Actions**, links **Countdown am Morgen**, rechts **Run workflow**.
@@ -71,6 +83,8 @@ docs/                 die Webseite, beitraege.json wächst täglich
 docs/bilder/          Kopfbilder je Reiseabschnitt und das Symbol
 skripte/versenden.py  der tägliche Lauf
 skripte/krypto.py     Ver- und Entschlüsselung
+skripte/pruefen.py    Prüfung auf Lücken und Dopplungen
+plan.enc              Redaktionsplan, verschlüsselt
 .github/workflows/    der Zeitplan
 ```
 
