@@ -43,7 +43,7 @@ header > *{position:relative;z-index:2}
   font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.4)}
 .feld .b{display:block;font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase;
   color:#BFE3DF;margin-top:3px}
-.unterzeile{font-size:13px;color:#C7E7E3;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.unterzeile{font-size:13px;line-height:1.45;color:#C7E7E3;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .losgehts{font-size:30px;font-weight:700;color:#fff;margin:12px 0 6px}
 
 /* ---------- Beitrag ---------- */
@@ -170,12 +170,19 @@ function tick(){
   const u = document.getElementById('uhr');
   if (rest <= 0){
     u.innerHTML = '<div class="losgehts">Es geht los</div>';
-    document.getElementById('unterzeile').textContent = 'Gute Reise.';
+    document.getElementById('unterzeile').textContent = 'Heute fliegen wir. Gute Reise.';
     return;
   }
   const s = Math.floor(rest/1000);
+  const tage = Math.floor(s/86400);
+  const wochen = Math.floor(tage/7), resttage = tage % 7;
+  const u2 = document.getElementById('unterzeile');
+  const wt = wochen === 1 ? '1 Woche' : wochen + ' Wochen';
+  const rt = resttage === 1 ? '1 Tag' : resttage + ' Tage';
+  u2.textContent = (wochen > 0 ? (resttage > 0 ? `${wt} und ${rt}` : wt) : rt)
+                 + ' bis zum Abflug am 26. März 2027';
   const teile = [
-    [Math.floor(s/86400), 'Tage'],
+    [tage, 'Tage'],
     [Math.floor(s/3600)%24, 'Stunden'],
     [Math.floor(s/60)%60, 'Minuten'],
     [s%60, 'Sekunden']
