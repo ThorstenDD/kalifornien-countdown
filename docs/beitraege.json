@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "datum": "2027-01-01",
+  "nummer": 0,
+  "rubrik": "Technikprobe",
+  "titel": "Die Seite steht",
+  "text": "Wenn dieser Text auf der Seite erscheint, funktioniert die ganze Mechanik: Der Beitrag des Tages wird entschlüsselt, freigeschaltet und veröffentlicht.\n\nAb morgen früh öffnet sich hier jeden Tag ein neues Türchen. 83 Stück bis zum Abflug.\n\nDieser Test verschwindet gleich wieder.",
+  "links": [],
+  "morgen": "Morgen geht es los. Türchen eins erklärt, warum in Kalifornien gerade noch gestern ist.",
+  "rest": 84
+ }
+]
