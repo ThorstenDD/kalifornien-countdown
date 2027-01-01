@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kalifornien &amp; Nevada 2027</title>
 <meta name="theme-color" content="#0F6E6E">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -368,20 +369,40 @@ function wetter(){
 }
 wetter();
 
-fetch('beitraege.json?v=' + Date.now())
-  .then(r => r.ok ? r.json() : [])
-  .catch(() => [])
-  .then(d => {
-    liste = d.sort((a,b) => a.datum.localeCompare(b.datum));
-    if (!liste.length){
-      document.getElementById('buehne').innerHTML =
-        '<div class="leer">Das erste Türchen öffnet am Morgen des 2. Januar.</div>';
-      return;
-    }
-    if (liste.length > 1) document.getElementById('blaettern').style.display = 'flex';
-    document.getElementById('mehr').style.display = 'block';
-    zeige(liste.length - 1);
-  });
+let geladenAm = isoVon(new Date());
+
+function anwenden(d, neuestesZeigen){
+  const vorher = liste.length;
+  liste = d.sort((a,b) => a.datum.localeCompare(b.datum));
+  if (!liste.length){
+    document.getElementById('buehne').innerHTML =
+      '<div class="leer">Das erste Türchen öffnet am Morgen des 2. Januar.</div>';
+    return;
+  }
+  if (liste.length > 1) document.getElementById('blaettern').style.display = 'flex';
+  document.getElementById('mehr').style.display = 'block';
+  if (neuestesZeigen || liste.length !== vorher) zeige(liste.length - 1);
+}
+
+function holen(neuestesZeigen){
+  fetch('beitraege.json?v=' + Date.now(), {cache: 'no-store'})
+    .then(r => r.ok ? r.json() : [])
+    .catch(() => [])
+    .then(d => anwenden(d, neuestesZeigen));
+}
+
+/* Beim Zurückkehren auf die Seite frisch machen. Das iPad hält eine
+   abgelegte Seite im Speicher und zeigt sie sonst unverändert wieder. */
+function aufwachen(){
+  if (isoVon(new Date()) !== geladenAm){ location.reload(); return; }
+  holen(false);
+  wetter();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aufwachen(); });
+window.addEventListener('pageshow', e => { if (e.persisted) aufwachen(); });
+window.addEventListener('focus', aufwachen);
+
+holen(true);
 
 fetch('bilder/nachweis.txt')
   .then(r => r.ok ? r.text() : '')
