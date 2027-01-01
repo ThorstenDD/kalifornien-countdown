@@ -13,9 +13,11 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from krypto import entschluesseln  # noqa: E402
+from wikipedia import pruefe as wiki_pruefe  # noqa: E402
 
 WURZEL = Path(__file__).resolve().parent.parent
 BEITRAEGE = WURZEL / 'beitraege'
@@ -153,7 +155,36 @@ def main() -> int:
         if len(b['text'].split()) < 60:
             p.warnung(f'{d}: sehr kurz ({len(b["text"].split())} Wörter)')
 
-    # 7 Abgleich mit dem Redaktionsplan
+    # 7 Wikipedia-Links wirklich abfragen
+    if os.environ.get('OHNE_NETZ', '').lower() not in ('1', 'true', 'ja'):
+        wiki = {}
+        for d, b in sorted(beitraege.items()):
+            for l in b.get('links') or []:
+                u = l['url']
+                if 'de.wikipedia.org/wiki/' in u:
+                    titel = unquote(u.split('/wiki/', 1)[1]).replace('_', ' ')
+                    wiki.setdefault(titel, []).append(d)
+        if wiki:
+            ergebnis = wiki_pruefe(sorted(wiki))
+            unklar = 0
+            for titel, fundorte in sorted(wiki.items()):
+                echt = ergebnis.get(titel)
+                wo = ', '.join(fundorte)
+                if echt == '??':
+                    unklar += 1
+                elif echt is None:
+                    p.fehler_(f'Wikipedia-Artikel "{titel}" gibt es nicht ({wo})')
+                elif echt != titel:
+                    p.warnung(f'Wikipedia leitet "{titel}" weiter auf "{echt}" ({wo})')
+            geprueft = len(wiki) - unklar
+            p.hinweis(f'{geprueft} von {len(wiki)} Wikipedia-Links abgefragt und vorhanden.')
+            if unklar:
+                p.warnung(f'{unklar} Wikipedia-Abfragen kamen nicht durch, '
+                          f'später noch einmal laufen lassen.')
+    else:
+        p.hinweis('Wikipedia-Prüfung übersprungen (OHNE_NETZ).')
+
+    # 8 Abgleich mit dem Redaktionsplan
     if PLAN.exists():
         plan = entschluesseln(PLAN.read_bytes(), schluessel)
         themen = plan.get('themen', {})

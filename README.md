@@ -42,6 +42,21 @@ fehlende Tage, falsche Nummern, Rubrik gegen Wochentag, doppelte
 nächsten Morgen, Gedankenstriche, unvollständige Links und den Abgleich
 mit dem Redaktionsplan. Vor jeder neuen Charge laufen lassen.
 
+### Regel für Links
+
+Jeder Beitrag bekommt ein bis zwei Links, und zwar nach Möglichkeit auf die
+deutsche Wikipedia. Grund: Diese Adressen lassen sich automatisch prüfen, alle
+anderen nicht. `pruefen.py` fragt jeden Wikipedia-Link bei Wikipedia selbst ab
+und meldet fehlende Artikel als Fehler und Weiterleitungen als Warnung.
+
+Ein Link auf eine andere Seite ist erlaubt, wenn er echten Mehrwert bringt, etwa
+eine Live-Kamera. Er muss dann vorher von Hand geprüft und die Adresse aus einer
+Quelle übernommen worden sein, nie aus dem Gedächtnis gebildet.
+
+Die Wikipedia-Abfrage ist stark gedrosselt. Meldet die Prüfung, dass Abfragen
+nicht durchkamen, hilft es, sie eine Minute später noch einmal laufen zu lassen.
+`OHNE_NETZ=ja` überspringt diesen Teil.
+
 Der Redaktionsplan liegt verschlüsselt als `plan.enc` im Projekt: für alle
 83 Tage das Thema und die Angabe, welcher Höhepunkt an welchem Tag gelüftet
 wird. Er gehört verschlüsselt dorthin, weil er sonst alles vorwegnimmt.
@@ -83,7 +98,8 @@ docs/                 die Webseite, beitraege.json wächst täglich
 docs/bilder/          Kopfbilder je Reiseabschnitt und das Symbol
 skripte/versenden.py  der tägliche Lauf
 skripte/krypto.py     Ver- und Entschlüsselung
-skripte/pruefen.py    Prüfung auf Lücken und Dopplungen
+skripte/pruefen.py    Prüfung auf Lücken, Dopplungen und tote Links
+skripte/wikipedia.py  Wikipedia-Titel im Stapel abfragen
 plan.enc              Redaktionsplan, verschlüsselt
 .github/workflows/    der Zeitplan
 ```
