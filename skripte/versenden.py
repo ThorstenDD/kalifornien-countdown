@@ -145,9 +145,20 @@ def mail_text(b: dict, rest: int) -> str:
 
 
 def versenden(b: dict, rest: int) -> None:
-    absender = os.environ['MAIL_USER']
-    passwort = os.environ['MAIL_PASS']
+    roh_user = os.environ['MAIL_USER']
+    roh_pass = os.environ['MAIL_PASS']
+    absender = roh_user.strip()
+    passwort = roh_pass.strip()
     empfaenger = [e.strip() for e in os.environ['MAIL_TO'].split(',') if e.strip()]
+
+    # Diagnose ohne Preisgabe: das Protokoll dieses Projekts ist oeffentlich.
+    if absender != roh_user:
+        print('Hinweis: Im Benutzernamen steckten Leerzeichen, die wurden entfernt.')
+    if passwort != roh_pass:
+        print('Hinweis: Im Passwort steckten Leerzeichen, die wurden entfernt.')
+    if '@' not in absender:
+        print('Achtung: MAIL_USER ist keine vollstaendige Adresse.')
+    print(f'Anmeldung bei smtp.web.de, Empfaenger: {len(empfaenger)}')
 
     nachricht = EmailMessage()
     nachricht['Subject'] = f"Noch {rest} {'Tag' if rest == 1 else 'Tage'}: {b['titel']}"
