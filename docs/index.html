@@ -93,6 +93,28 @@ a{color:var(--teal)}
 #alle .tuer{font-size:13px;border-radius:9px;flex-direction:column;gap:0;line-height:1.1}
 #alle .tuer .d{font-size:9px;font-weight:400;opacity:.72;margin-top:2px}
 
+
+/* ---------- Drüben gerade ---------- */
+.drueben{margin:22px 0 0}
+.drueben h2{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--grau);
+  margin:0 4px 10px;font-weight:600}
+.orte{display:grid;gap:8px}
+.ort{background:var(--creme);border-radius:13px;padding:13px 15px 12px;
+  box-shadow:0 1px 3px rgba(35,48,56,.10)}
+.ort .name{font-size:14px;font-weight:700;margin-bottom:9px}
+.tage{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.tg{background:var(--papier);border-radius:9px;padding:7px 3px 6px}
+.tg .wt{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--grau)}
+.tg .lage{font-size:11px;color:var(--dunkel);margin:3px 0 4px;min-height:14px}
+.tg .grad{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.tg .grad small{font-size:12px;font-weight:400;color:var(--grau)}
+.tg .nass{font-size:10px;color:var(--teal);margin-top:2px;min-height:12px}
+.strasse{background:var(--creme);border-radius:13px;padding:13px 15px;margin-top:8px;
+  box-shadow:0 1px 3px rgba(35,48,56,.10)}
+.strasse p{margin:0 0 8px;font-size:13px;color:var(--grau);line-height:1.5}
+.strasse a{display:block;font-size:14px;margin-bottom:5px}
+.strasse a:last-child{margin-bottom:0}
+
 footer{text-align:center;color:var(--grau);font-size:12.5px;margin-top:26px;line-height:1.7}
 footer .nachweis{font-size:11px;opacity:.75;margin-top:6px}
 .leer{background:var(--creme);border-radius:15px;padding:28px 22px;text-align:center;
@@ -120,6 +142,16 @@ footer .nachweis{font-size:11px;opacity:.75;margin-top:6px}
 <button class="mehr" id="heute" style="display:none">Zurück zu heute</button>
 <button class="mehr" id="mehr" style="display:none">Alle Türchen anzeigen</button>
 <div id="alle"></div>
+
+<div class="drueben">
+  <h2>Drüben gerade</h2>
+  <div class="orte" id="orte"></div>
+  <div class="strasse">
+    <p>Der Highway 1 rutscht regelmäßig ab und wird dann abschnittsweise gesperrt. Vor dem Küstentag hier nachsehen:</p>
+    <a href="https://roads.dot.ca.gov/?roadnumber=1" target="_blank" rel="noopener">Aktuelle Einschränkungen auf dem Highway 1</a>
+    <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noopener">Caltrans QuickMap: Sperrungen und Verkehr auf der Karte</a>
+  </div>
+</div>
 
 <footer>
   Für Thorsten, Simone, Ferdinand und Charlotte.
@@ -288,6 +320,53 @@ document.getElementById('mehr').onclick = function(){
   this.textContent = offen ? 'Archiv zuklappen' : 'Alle Türchen anzeigen';
   if (offen) zeichneAlle();
 };
+
+
+/* ---------------- Wetter drüben ---------------- */
+const ORTE = [
+  {name: 'San Francisco', lat: 37.77, lon: -122.42},
+  {name: 'San Diego',     lat: 32.72, lon: -117.16},
+  {name: 'Las Vegas',     lat: 36.17, lon: -115.14}
+];
+const LAGE = {0:'Klar',1:'Heiter',2:'Wolkig',3:'Bedeckt',45:'Nebel',48:'Nebel',
+  51:'Niesel',53:'Niesel',55:'Niesel',56:'Glatteis',57:'Glatteis',
+  61:'Regen',63:'Regen',65:'Starkregen',66:'Eisregen',67:'Eisregen',
+  71:'Schnee',73:'Schnee',75:'Schnee',77:'Graupel',
+  80:'Schauer',81:'Schauer',82:'Güsse',85:'Schneeschauer',86:'Schneeschauer',
+  95:'Gewitter',96:'Gewitter',99:'Gewitter'};
+
+function wetter(){
+  const felder = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max';
+  Promise.all(ORTE.map(o =>
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}`
+        + `&daily=${felder}&forecast_days=3&timezone=America%2FLos_Angeles`)
+      .then(r => r.ok ? r.json() : null).catch(() => null)
+  )).then(alle => {
+    const ziel = document.getElementById('orte');
+    let etwas = false;
+    const teile = alle.map((d, i) => {
+      const t = d && d.daily;
+      if (!t || !t.time) return '';
+      etwas = true;
+      const tage = t.time.map((iso, k) => {
+        const wt = k === 0 ? 'Heute'
+                 : new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', {weekday:'short'});
+        const lage = LAGE[t.weather_code[k]] || '';
+        const hoch = Math.round(t.temperature_2m_max[k]);
+        const tief = Math.round(t.temperature_2m_min[k]);
+        const nass = t.precipitation_probability_max[k];
+        return `<div class="tg"><div class="wt">${wt}</div>`
+             + `<div class="lage">${lage}</div>`
+             + `<div class="grad">${hoch}°<small> / ${tief}°</small></div>`
+             + `<div class="nass">${(nass != null && nass >= 20) ? nass + ' % Regen' : ''}</div></div>`;
+      }).join('');
+      return `<div class="ort"><div class="name">${ORTE[i].name}</div><div class="tage">${tage}</div></div>`;
+    }).join('');
+    if (etwas) ziel.innerHTML = teile;
+    else ziel.closest('.drueben').querySelector('h2').textContent = 'Straßen an der Küste';
+  });
+}
+wetter();
 
 fetch('beitraege.json?v=' + Date.now())
   .then(r => r.ok ? r.json() : [])
