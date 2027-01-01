@@ -11,11 +11,11 @@ on:
         description: 'Abweichendes Datum, Format 2027-01-02. Leer lassen für heute.'
         required: false
       nur_probe:
-        description: 'Nur anzeigen, nichts verschicken (ja/nein)'
+        description: 'Nur anzeigen, nichts freischalten (ja/nein)'
         required: false
         default: 'nein'
       erzwingen:
-        description: 'Noch einmal verschicken, auch wenn schon geschehen (ja/nein)'
+        description: 'Noch einmal freischalten, auch wenn schon geschehen (ja/nein)'
         required: false
         default: 'nein'
 
@@ -35,9 +35,10 @@ jobs:
       - name: Pakete installieren
         run: pip install --quiet -r requirements.txt
 
-      - name: Beitrag verschicken und freischalten
+      - name: Türchen des Tages freischalten
         env:
           POST_KEY: ${{ secrets.POST_KEY }}
+          MAIL_AKTIV: ${{ vars.MAIL_AKTIV }}
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.MAIL_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}

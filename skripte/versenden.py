@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Täglicher Versand des Countdown-Beitrags und Aufbau der Webseite.
+"""Türchen des Tages aufschließen und auf die Webseite stellen.
 
 Läuft einmal am Morgen über GitHub Actions:
   1. Beitrag des heutigen Tages entschlüsseln
-  2. als E-Mail an alle Empfänger schicken
-  3. den Beitrag auf der Webseite freischalten
+  2. auf der Webseite freischalten
 
-Nötige Umgebungsvariablen (als GitHub-Secrets hinterlegt):
-  POST_KEY    Schlüssel für die Beiträge
-  MAIL_USER   Absenderadresse, zugleich Anmeldename bei web.de
-  MAIL_PASS   Passwort für externe Programme
-  MAIL_TO     Empfänger, durch Komma getrennt
+Nötig ist nur ein Geheimnis: POST_KEY, der Schlüssel für die Beiträge.
+
+Der Mailversand liegt still, weil web.de die Anmeldung von außen
+abgelehnt hat. Der Programmteil dafür bleibt erhalten. Wer ihn wieder
+einschalten will, setzt MAIL_AKTIV auf ja und hinterlegt MAIL_USER,
+MAIL_PASS und MAIL_TO.
 """
 import datetime as dt
 import html
@@ -197,17 +197,15 @@ def main() -> int:
         print(mail_text(beitrag, rest))
         return 0
 
-    # Der Versand ist freiwillig. Die Webseite ist der verlaessliche Weg:
-    # wenn keine Zugangsdaten hinterlegt sind oder der Anbieter bockt,
-    # laeuft der Tag trotzdem sauber durch.
-    if all(os.environ.get(k) for k in ('MAIL_USER', 'MAIL_PASS', 'MAIL_TO')):
+    # Der Mailversand ist abgeschaltet. Die Webseite ist der Weg.
+    # Zum Wiedereinschalten: MAIL_AKTIV auf ja setzen und gueltige
+    # Zugangsdaten in MAIL_USER, MAIL_PASS und MAIL_TO hinterlegen.
+    if os.environ.get('MAIL_AKTIV', '').lower() in ('1', 'true', 'ja'):
         try:
             versenden(beitrag, rest)
         except Exception as fehler:
             print(f'Versand nicht moeglich ({type(fehler).__name__}). '
                   f'Der Beitrag geht trotzdem auf die Webseite.')
-    else:
-        print('Kein Mailversand eingerichtet. Nur die Webseite wird bedient.')
 
     if not bereits:
         beitrag['rest'] = rest
