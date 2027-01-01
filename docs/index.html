@@ -87,7 +87,8 @@ a{color:var(--teal)}
 #alle{display:none;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;
   margin-top:8px}
 #alle.offen{display:grid}
-#alle .tuer{font-size:13px;border-radius:9px}
+#alle .tuer{font-size:13px;border-radius:9px;flex-direction:column;gap:0;line-height:1.1}
+#alle .tuer .d{font-size:9px;font-weight:400;opacity:.72;margin-top:2px}
 
 footer{text-align:center;color:var(--grau);font-size:12.5px;margin-top:26px;line-height:1.7}
 footer .nachweis{font-size:11px;opacity:.75;margin-top:6px}
@@ -251,8 +252,7 @@ function zeichneAlle(){
     const i = nach[iso];
     const t = document.createElement('button');
     t.className = 'tuer' + (i === undefined ? ' zu' : (i === gewaehlt ? ' aktiv' : ''));
-    t.innerHTML = (k + 1) + '<br><span style="font-size:9px;font-weight:400;opacity:.7">' + kurz(iso) + '</span>';
-    t.style.lineHeight = '1.15';
+    t.innerHTML = '<span>' + (k + 1) + '</span><span class="d">' + kurz(iso) + '</span>';
     if (i === undefined) t.disabled = true; else t.onclick = () => { zeige(i); zeichneAlle(); };
     g.appendChild(t);
   }
