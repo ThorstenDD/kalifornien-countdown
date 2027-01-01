@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="bilder/symbol180.png">
+<link rel="icon" href="bilder/symbol180.png">
 <style>
 :root{
   --teal:#0F6E6E; --rust:#B0741F; --dunkel:#233038;
@@ -51,7 +53,7 @@ header > *{position:relative;z-index:2}
   padding:15px 20px 0;gap:10px}
 .rubrik{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--rust);
   font-weight:600}
-.nummer{font-size:11px;color:var(--grau);white-space:nowrap}
+.nummer{font-size:11px;color:var(--grau);white-space:nowrap;text-align:right;line-height:1.45}
 h1{font-size:23px;line-height:1.28;margin:9px 20px 14px}
 .bild{width:100%;display:block;margin:0 0 16px}
 .text{padding:0 20px}
@@ -200,7 +202,7 @@ function zeige(i){
   const b = liste[i];
   let h = '<div class="heute"><div class="kopfzeile">' +
     `<span class="rubrik">${sicher(b.rubrik)}</span>` +
-    `<span class="nummer">${lang(b.datum)}</span></div>` +
+    `<span class="nummer">Türchen ${b.nummer} von 83<br>${lang(b.datum)}</span></div>` +
     `<h1>${sicher(b.titel)}</h1>`;
   if (b.bild) h += `<img class="bild" src="${sicher(b.bild)}" alt="">`;
   h += '<div class="text">' + absaetze(b.text) + '</div>';
@@ -224,18 +226,19 @@ function zeige(i){
 
 /* ---------------- Streifen mit sieben Türchen ---------------- */
 function zeichneStreifen(){
-  let ende = Math.max(gewaehlt + 1, Math.min(liste.length, 7));
-  let start = Math.max(0, ende - 7);
-  if (gewaehlt < start){ start = gewaehlt; ende = start + 7; }
+  const wieviel = Math.min(liste.length, 7);
+  let start = Math.max(0, Math.min(gewaehlt - wieviel + 1, liste.length - wieviel));
+  if (gewaehlt < start) start = gewaehlt;
   const s = document.getElementById('streifen');
+  s.style.gridTemplateColumns = `repeat(${wieviel}, 1fr)`;
   s.innerHTML = '';
-  for (let k = 0; k < 7; k++){
+  for (let k = 0; k < wieviel; k++){
     const i = start + k;
     const b = liste[i];
     const t = document.createElement('button');
-    t.className = 'tuer' + (b ? (i === gewaehlt ? ' aktiv' : '') : ' zu');
-    t.textContent = b ? b.nummer : '';
-    if (b) t.onclick = () => zeige(i); else t.disabled = true;
+    t.className = 'tuer' + (i === gewaehlt ? ' aktiv' : '');
+    t.textContent = b.nummer;
+    t.onclick = () => zeige(i);
     s.appendChild(t);
   }
 }
@@ -280,7 +283,7 @@ fetch('beitraege.json?v=' + Date.now())
         '<div class="leer">Das erste Türchen öffnet am Morgen des 2. Januar.</div>';
       return;
     }
-    document.getElementById('blaettern').style.display = 'flex';
+    if (liste.length > 1) document.getElementById('blaettern').style.display = 'flex';
     document.getElementById('mehr').style.display = 'block';
     zeige(liste.length - 1);
   });

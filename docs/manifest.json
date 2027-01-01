@@ -1,8 +1,21 @@
 {
-  "name": "Kalifornien & Nevada 2027",
-  "short_name": "Kalifornien 2027",
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#EAE5DA",
-  "theme_color": "#0F6E6E"
+ "name": "Kalifornien & Nevada 2027",
+ "short_name": "Kalifornien 2027",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#EAE5DA",
+ "theme_color": "#0F6E6E",
+ "icons": [
+  {
+   "src": "bilder/symbol180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "bilder/symbol512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
 }
