@@ -24,10 +24,10 @@ body{margin:0;background:#EAE5DA;color:var(--dunkel);
 
 /* ---------- Kopf mit Bild ---------- */
 header{position:relative;border-radius:0 0 18px 18px;overflow:hidden;
-  min-height:290px;display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:212px;display:flex;flex-direction:column;justify-content:flex-end;
   background:linear-gradient(160deg,#14797a,#0b4f58);
-  padding:26px 22px 22px;text-align:center}
-header .foto{position:absolute;inset:0;background-size:cover;background-position:center;
+  padding:20px 22px 16px;text-align:center}
+header .foto{position:absolute;inset:0;background-size:cover;background-position:center 32%;
   opacity:0;transition:opacity .6s ease}
 header .foto.da{opacity:1}
 header .schleier{position:absolute;inset:0;
@@ -36,10 +36,10 @@ header > *{position:relative;z-index:2}
 .marke{font-size:11px;letter-spacing:2.6px;text-transform:uppercase;color:#C7E7E3;
   text-shadow:0 1px 3px rgba(0,0,0,.5)}
 
-.uhr{display:flex;justify-content:center;gap:7px;margin:14px 0 8px}
-.feld{min-width:66px;background:rgba(255,255,255,.14);border-radius:12px;padding:9px 4px 7px;
+.uhr{display:flex;justify-content:center;gap:6px;margin:10px 0 7px}
+.feld{min-width:62px;background:rgba(255,255,255,.14);border-radius:11px;padding:7px 4px 6px;
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.feld .z{display:block;font-size:31px;font-weight:700;color:#fff;line-height:1.05;
+.feld .z{display:block;font-size:27px;font-weight:700;color:#fff;line-height:1.05;
   font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.4)}
 .feld .b{display:block;font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase;
   color:#BFE3DF;margin-top:3px}
@@ -47,7 +47,7 @@ header > *{position:relative;z-index:2}
 .losgehts{font-size:30px;font-weight:700;color:#fff;margin:12px 0 6px}
 
 /* ---------- Beitrag ---------- */
-.heute{background:var(--creme);border-radius:15px;margin:16px 0 0;overflow:hidden;
+.heute{background:var(--creme);border-radius:15px;margin:14px 0 0;overflow:hidden;
   box-shadow:0 1px 4px rgba(35,48,56,.11)}
 .heute .kopfzeile{display:flex;justify-content:space-between;align-items:center;
   padding:15px 20px 0;gap:10px}
@@ -86,6 +86,7 @@ a{color:var(--teal)}
   background:transparent;color:var(--grau);font-family:inherit;font-size:13px;cursor:pointer;
   letter-spacing:.3px}
 .mehr:hover{color:var(--teal)}
+#heute{color:var(--teal);font-weight:600}
 #alle{display:none;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;
   margin-top:8px}
 #alle.offen{display:grid}
@@ -109,15 +110,16 @@ footer .nachweis{font-size:11px;opacity:.75;margin-top:6px}
   <div class="unterzeile" id="unterzeile">bis zum Abflug am 26. März 2027</div>
 </header>
 
+<div id="buehne"></div>
+
 <div class="blaettern" id="blaettern" style="display:none">
   <button class="pfeil" id="zurueck" aria-label="Vorheriges Türchen">‹</button>
   <div class="streifen" id="streifen"></div>
   <button class="pfeil" id="vor" aria-label="Nächstes Türchen">›</button>
 </div>
+<button class="mehr" id="heute" style="display:none">Zurück zu heute</button>
 <button class="mehr" id="mehr" style="display:none">Alle Türchen anzeigen</button>
 <div id="alle"></div>
-
-<div id="buehne"></div>
 
 <footer>
   Für Thorsten, Simone, Ferdinand und Charlotte.
@@ -222,6 +224,8 @@ function zeige(i){
   zeichneStreifen();
   document.getElementById('zurueck').disabled = (i <= 0);
   document.getElementById('vor').disabled = (i >= liste.length - 1);
+  document.getElementById('heute').style.display =
+    (i < liste.length - 1) ? 'block' : 'none';
 }
 
 /* ---------------- Streifen mit sieben Türchen ---------------- */
@@ -266,6 +270,11 @@ tick(); setInterval(tick, 1000); kopfbild();
 
 document.getElementById('zurueck').onclick = () => { if (gewaehlt > 0) zeige(gewaehlt - 1); };
 document.getElementById('vor').onclick = () => { if (gewaehlt < liste.length - 1) zeige(gewaehlt + 1); };
+document.getElementById('heute').onclick = () => {
+  zeige(liste.length - 1);
+  if (document.getElementById('alle').classList.contains('offen')) zeichneAlle();
+  document.getElementById('buehne').scrollIntoView({behavior:'smooth', block:'start'});
+};
 document.getElementById('mehr').onclick = function(){
   const g = document.getElementById('alle');
   const offen = g.classList.toggle('offen');
