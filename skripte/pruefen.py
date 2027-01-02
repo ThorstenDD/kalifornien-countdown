@@ -54,6 +54,18 @@ class Pruefung:
     def hinweis(self, t): self.hinweise.append(t)
 
 
+# Kameraadressen, die von Hand geprüft wurden. Wer eine neue aufnimmt,
+# ruft sie vorher selbst auf und trägt sie hier ein. Geprüft am 2. Januar 2027.
+KAMERAS = {
+    'https://www.earthcam.com/usa/california/sanfrancisco',
+    'https://www.earthcam.com/usa/nevada/lasvegas/skyline/',
+    'https://www.ventanaws.org/condor_cam.html',
+    'https://hummingbirdspot.com/were-live/',
+    'https://quickmap.dot.ca.gov/',
+    'https://earth.nullschool.net/',
+}
+
+
 def alle_tage():
     t, raus = ERSTER, []
     while t <= LETZTER:
@@ -154,6 +166,25 @@ def main() -> int:
                 p.fehler_(f'{d}: unvollständiger Link {l}')
         if len(b['text'].split()) < 60:
             p.warnung(f'{d}: sehr kurz ({len(b["text"].split())} Wörter)')
+
+    # 6b Kameras: nur von Hand geprüfte Adressen, und immer mit Uhrzeit
+    mit_kamera = 0
+    for d, b in sorted(beitraege.items()):
+        kam = b.get('kamera')
+        if not kam:
+            continue
+        mit_kamera += 1
+        if not kam.get('titel') or not str(kam.get('url', '')).startswith('https://'):
+            p.fehler_(f'{d}: Kamera unvollständig {kam}')
+            continue
+        if kam['url'] not in KAMERAS:
+            p.fehler_(f'{d}: Kamera {kam["url"]} steht nicht auf der geprüften Liste')
+        if not kam.get('wann'):
+            p.fehler_(f'{d}: Kamera ohne Hinweis, wann sich das Hinschauen lohnt')
+        elif 'Uhr' not in kam['wann'] and 'halb' not in kam['wann']:
+            p.warnung(f'{d}: Kamerahinweis nennt keine Uhrzeit')
+    if mit_kamera:
+        p.hinweis(f'{mit_kamera} Türchen haben eine Kamera, alle mit Uhrzeit.')
 
     # 7 Wikipedia-Links wirklich abfragen
     if os.environ.get('OHNE_NETZ', '').lower() not in ('1', 'true', 'ja'):

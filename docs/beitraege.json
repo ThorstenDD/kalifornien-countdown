@@ -4,12 +4,8 @@
   "nummer": 1,
   "rubrik": "Tag eins",
   "titel": "In Kalifornien ist gerade noch gestern",
-  "text": "Guten Morgen, Ferdi. Guten Morgen, Ottilein. Während Ihr das lest, ist es in Kalifornien halb zehn abends. Und zwar gestern. Neun Stunden liegen zwischen unserem Frühstückstisch und der Stelle, an der wir in 83 Tagen stehen werden. Wer dort jetzt aus dem Fenster schaut, sieht es dunkel werden über dem Pazifik.\n\nDas hier ist ein Kalender. Aber keiner mit Schokolade drin, sondern einer mit Geschichten.\n\nUnd der Grund dafür ist der: Eine Reise fängt nicht am Flughafen an. Sie fängt an dem Tag an, an dem man anfängt, sich das Land vorzustellen. Wer weiß, warum die große Brücke in San Francisco ausgerechnet orange ist, warum es dort im Sommer kälter sein kann als im Frühling und welches Tier im Hafen auf dem Rücken liegt und Muscheln knackt, der steht später nicht einfach davor und guckt. Der erkennt es wieder. Das ist ein ziemlich gutes Gefühl, und genau dieses Gefühl wollen wir uns für den 26. März aufheben.\n\nAlso gibt es ab heute jeden Morgen eine Geschichte. 83 Stück, für jeden Tag bis zum Abflug eine. Kurz genug fürs Frühstück, lang genug, dass etwas hängen bleibt.\n\n*Der Plan geht so:* sonntags eine große Geschichte zum Vorlesen. Montags geht es um den Boden unter den Füßen, um Felsen, Wellen und Wetter. Dienstags ist Ottileins Tag, da kommt ein Tier. Mittwochs schauen wir zurück auf etwas, das dort einmal passiert ist. Donnerstags darf Ferdinand ran, dann geht es um Maschinen, Brücken und alles, was fliegt. Freitags reden wir über Essen und über Menschen. Und samstags gibt es nur eine einzige Zahl, dafür eine gute.\n\nEines noch: Ein paar Dinge, die dort auf uns warten, stehen hier mit Absicht nicht. Die heben Euch Mama und Papa auf. Aber je näher der 26. März rückt, desto mehr wird verraten.",
+  "text": "Guten Morgen, Ferdi. Guten Morgen, Ottilein. Während Ihr das lest, ist es in Kalifornien halb zehn abends. Und zwar gestern. Neun Stunden liegen zwischen unserem Frühstückstisch und der Stelle, an der wir in 83 Tagen stehen werden. Wer dort jetzt aus dem Fenster schaut, sieht es dunkel werden über dem Pazifik.\n\nDazu gleich eine Regel, die uns die nächsten Wochen begleitet. Wenn wir morgens hier am Tisch sitzen, ist es drüben Nacht. Erst gegen vier Uhr nachmittags unserer Zeit geht in Kalifornien die Sonne auf. Deshalb steht unter manchen Türchen eine Kamera, und daneben die Uhrzeit, zu der sich das Hinschauen lohnt. Meistens ist das bei uns der späte Nachmittag oder der frühe Abend. Ab Mitte März sind es nur noch acht Stunden Unterschied, dann rutscht alles um eine Stunde nach vorn.\n\nDas hier ist ein Kalender. Aber keiner mit Schokolade drin, sondern einer mit Geschichten.\n\nUnd der Grund dafür ist der: Eine Reise fängt nicht am Flughafen an. Sie fängt an dem Tag an, an dem man anfängt, sich das Land vorzustellen. Wer weiß, warum die große Brücke in San Francisco ausgerechnet orange ist, warum es dort im Sommer kälter sein kann als im Frühling und welches Tier im Hafen auf dem Rücken liegt und Muscheln knackt, der steht später nicht einfach davor und guckt. Der erkennt es wieder. Das ist ein ziemlich gutes Gefühl, und genau dieses Gefühl wollen wir uns für den 26. März aufheben.\n\nAlso gibt es ab heute jeden Morgen eine Geschichte. 83 Stück, für jeden Tag bis zum Abflug eine. Kurz genug fürs Frühstück, lang genug, dass etwas hängen bleibt.\n\n*Der Plan geht so:* sonntags eine große Geschichte zum Vorlesen. Montags geht es um den Boden unter den Füßen, um Felsen, Wellen und Wetter. Dienstags ist Ottileins Tag, da kommt ein Tier. Mittwochs schauen wir zurück auf etwas, das dort einmal passiert ist. Donnerstags darf Ferdinand ran, dann geht es um Maschinen, Brücken und alles, was fliegt. Freitags reden wir über Essen und über Menschen. Und samstags gibt es nur eine einzige Zahl, dafür eine gute.\n\nEines noch: Ein paar Dinge, die dort auf uns warten, stehen hier mit Absicht nicht. Die heben Euch Mama und Papa auf. Aber je näher der 26. März rückt, desto mehr wird verraten.",
   "links": [
-   {
-    "titel": "Die Brücke gerade jetzt, live",
-    "url": "https://hdontap.com/stream/151927/san-francisco-golden-gate-bridge-live-webcam/"
-   },
    {
     "titel": "Warum es dort gerade noch gestern ist",
     "url": "https://de.wikipedia.org/wiki/Zeitzone"
@@ -17,6 +13,11 @@
   ],
   "morgen": "Kalifornien ist nach einer Insel benannt, die es nie gegeben hat. Morgen die ganze Geschichte, mit einer Königin, mit Greifvögeln und mit sehr viel Gold.",
   "bild": "bilder/wir_vier.jpg",
+  "kamera": {
+   "titel": "Die Bucht von San Francisco",
+   "url": "https://www.earthcam.com/usa/california/sanfrancisco",
+   "wann": "Ab 16 Uhr unserer Zeit wird es dort hell. Am schönsten zwischen 17 und 20 Uhr: Dann steht die Morgensonne über der Bucht."
+  },
   "rest": 83
  }
 ]

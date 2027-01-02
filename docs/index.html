@@ -65,6 +65,11 @@ h1{font-size:23px;line-height:1.28;margin:9px 20px 14px}
 .quellen ul{margin:0;padding-left:17px}
 .quellen li{margin:0 0 7px;font-size:15px}
 a{color:var(--teal)}
+.live{margin:0 20px 18px;padding:13px 15px;background:var(--papier);border-radius:11px;
+  border-left:3px solid var(--teal)}
+.live .klein{color:var(--teal);margin-bottom:6px}
+.live a{font-size:15.5px;font-weight:600}
+.live .wann{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:var(--grau)}
 .morgen{margin:0 20px 20px;padding-top:14px;border-top:1px solid var(--rand)}
 .morgen .klein{color:var(--rust)}
 .morgen p{margin:0;font-style:italic;font-size:16px}
@@ -252,6 +257,12 @@ function zeige(i){
   if (b.frage){
     h += '<div class="quellen"><div class="klein">Frage des Tages</div>' +
          '<p style="margin:0;font-size:16px">' + sicher(b.frage) + '</p></div>';
+  }
+  if (b.kamera){
+    h += '<div class="live"><div class="klein">Jetzt live</div>' +
+         `<a href="${sicher(b.kamera.url)}" target="_blank" rel="noopener">${sicher(b.kamera.titel)}</a>` +
+         (b.kamera.wann ? `<p class="wann">${sicher(b.kamera.wann)}</p>` : '') +
+         '</div>';
   }
   if (b.links && b.links.length){
     h += '<div class="quellen"><div class="klein">Zum Nachlesen</div><ul>' +
