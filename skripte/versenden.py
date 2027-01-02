@@ -51,6 +51,36 @@ def heute() -> dt.date:
     return dt.datetime.now(ZONE).date()
 
 
+def faellige_tage(archiv: list) -> list:
+    """Alle Tage, die heute offen sein muessten, aber noch zu sind.
+
+    Die Uhr von GitHub ist nicht verlaesslich: ein geplanter Lauf kann
+    sich verspaeten oder ganz ausfallen. Darum schaut jeder Lauf nicht
+    nur auf den heutigen Tag, sondern holt alles nach, was liegen
+    geblieben ist. Ein verpasster Morgen heilt sich so von selbst.
+    """
+    vorgabe = os.environ.get('DATUM', '').strip()
+    if vorgabe:
+        return [dt.date.fromisoformat(vorgabe)]
+
+    bis = dt.datetime.now(ZONE).date()
+    offen = {e['datum'] for e in archiv}
+    erzwingen = os.environ.get('ERZWINGEN', '').lower() in ('1', 'true', 'ja')
+
+    tage = []
+    for datei in sorted(BEITRAEGE.glob('*.enc')):
+        try:
+            tag = dt.date.fromisoformat(datei.stem)
+        except ValueError:
+            continue
+        if tag > bis:
+            continue
+        if tag.isoformat() in offen and not (erzwingen and tag == bis):
+            continue
+        tage.append(tag)
+    return tage
+
+
 def absatzweise(text: str) -> list:
     return [t.strip() for t in text.split('\n\n') if t.strip()]
 
@@ -176,26 +206,19 @@ def versenden(b: dict, rest: int) -> None:
 
 
 # ---------------------------------------------------------------- Ablauf
-def main() -> int:
-    tag = heute()
+def oeffnen(tag: dt.date, archiv: list) -> bool:
+    """Ein einzelnes Tuerchen aufschliessen. Gibt zurueck, ob sich etwas aenderte."""
     quelle = BEITRAEGE / f'{tag.isoformat()}.enc'
     if not quelle.exists():
         print(f'Kein Beitrag für {tag}. Nichts zu tun.')
-        return 0
-
-    archiv = json.loads(ARCHIV.read_text('utf-8')) if ARCHIV.exists() else []
-    bereits = any(e['datum'] == tag.isoformat() for e in archiv)
-    erzwingen = os.environ.get('ERZWINGEN', '').lower() in ('1', 'true', 'ja')
-    if bereits and not erzwingen:
-        print(f'Beitrag vom {tag} wurde schon verschickt.')
-        return 0
+        return False
 
     beitrag = entschluesseln(quelle.read_bytes(), os.environ['POST_KEY'])
     rest = max((ABFLUG - tag).days, 0)
 
     if os.environ.get('NUR_PROBE', '').lower() in ('1', 'true', 'ja'):
         print(mail_text(beitrag, rest))
-        return 0
+        return False
 
     # Der Mailversand ist abgeschaltet. Die Webseite ist der Weg.
     # Zum Wiedereinschalten: MAIL_AKTIV auf ja setzen und gueltige
@@ -207,13 +230,38 @@ def main() -> int:
             print(f'Versand nicht moeglich ({type(fehler).__name__}). '
                   f'Der Beitrag geht trotzdem auf die Webseite.')
 
-    if not bereits:
-        beitrag['rest'] = rest
+    beitrag['rest'] = rest
+    for i, vorhanden in enumerate(archiv):
+        if vorhanden['datum'] == beitrag['datum']:
+            archiv[i] = beitrag
+            break
+    else:
         archiv.append(beitrag)
+    print(f'Türchen {beitrag["nummer"]} vom {tag} auf der Webseite freigeschaltet.')
+    return True
+
+
+def main() -> int:
+    archiv = json.loads(ARCHIV.read_text('utf-8')) if ARCHIV.exists() else []
+    tage = faellige_tage(archiv)
+
+    if not tage:
+        print('Alles offen, was offen sein soll. Nichts zu tun.')
+        return 0
+    if len(tage) > 1:
+        print(f'Es sind {len(tage)} Türchen fällig, davon wurden welche '
+              f'verpasst. Sie werden jetzt nachgeholt.')
+
+    geaendert = False
+    for tag in tage:
+        if oeffnen(tag, archiv):
+            geaendert = True
+
+    if geaendert:
         archiv.sort(key=lambda e: e['datum'])
         DOCS.mkdir(exist_ok=True)
         ARCHIV.write_text(json.dumps(archiv, ensure_ascii=False, indent=1), 'utf-8')
-        print(f'Türchen {beitrag["nummer"]} auf der Webseite freigeschaltet.')
+        print(f'{len(archiv)} Türchen stehen nun auf der Webseite.')
     return 0
 
 
