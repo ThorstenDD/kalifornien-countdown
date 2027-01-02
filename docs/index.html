@@ -55,6 +55,7 @@ header > *{position:relative;z-index:2}
 .rubrik{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--rust);
   font-weight:600}
 .nummer{font-size:11px;color:var(--grau);white-space:nowrap;text-align:right;line-height:1.45}
+.ortszeit{color:var(--teal);font-variant-numeric:tabular-nums}
 h1{font-size:23px;line-height:1.28;margin:9px 20px 14px}
 .bild{width:100%;display:block;margin:0 0 16px}
 .text{padding:0 20px}
@@ -204,7 +205,23 @@ function absaetze(text){
 }
 
 /* ---------------- Zähler ---------------- */
+/* Wie spaet ist es gerade in Kalifornien? Die Zeitzone rechnet die
+   amerikanische Sommerzeit selbst mit, die im Maerz frueher beginnt
+   als unsere. */
+function ortszeit(){
+  const ziel = document.getElementById('ortszeit');
+  if (!ziel) return;
+  const jetzt = new Date();
+  const zeit = jetzt.toLocaleTimeString('de-DE',
+    {timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit'});
+  const stunde = Number(jetzt.toLocaleString('en-US',
+    {timeZone: 'America/Los_Angeles', hour: '2-digit', hour12: false}));
+  const hell = stunde >= 7 && stunde < 18;
+  ziel.textContent = `in Kalifornien ${zeit} Uhr ${hell ? '\u2600\uFE0F' : '\uD83C\uDF19'}`;
+}
+
 function tick(){
+  ortszeit();
   const rest = ABFLUG - new Date();
   const u = document.getElementById('uhr');
   if (rest <= 0){
@@ -250,7 +267,8 @@ function zeige(i){
   const b = liste[i];
   let h = '<div class="heute"><div class="kopfzeile">' +
     `<span class="rubrik">${sicher(b.rubrik)}</span>` +
-    `<span class="nummer">Türchen ${b.nummer} von 83<br>${lang(b.datum)}</span></div>` +
+    `<span class="nummer">Türchen ${b.nummer} von 83<br>${lang(b.datum)}` +
+    '<br><span class="ortszeit" id="ortszeit"></span></span></div>' +
     `<h1>${sicher(b.titel)}</h1>`;
   if (b.bild) h += `<img class="bild" src="${sicher(b.bild)}" alt="">`;
   h += '<div class="text">' + absaetze(b.text) + '</div>';
@@ -273,6 +291,7 @@ function zeige(i){
     h += '<div class="morgen"><div class="klein">Morgen früh</div><p>' + sicher(b.morgen) + '</p></div>';
   }
   document.getElementById('buehne').innerHTML = h + '</div>';
+  ortszeit();
   zeichneStreifen();
   document.getElementById('zurueck').disabled = (i <= 0);
   document.getElementById('vor').disabled = (i >= liste.length - 1);
